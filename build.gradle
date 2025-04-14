@@ -1,0 +1,20 @@
+plugins {
+	id 'java'
+	id 'application'
+}
+
+group = 'com.sg'
+version = '0.1.0'
+
+repositories {
+	mavenCentral()
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
+}
+
+application {
+	mainClass = 'com.sg.boardgame.App'
+}
