@@ -6,28 +6,15 @@ plugins {
 group = 'com.sg'
 version = '1.0-SNAPSHOT'
 
-authority = 'com.sg.boardgame'
-
 repositories {
     mavenCentral()
 }
 
 dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.11.0'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.1'
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    implementation 'com.google.code.gson:gson:2.10.1'
 }
 
 application {
     mainClass = 'com.sg.boardgame.App'
-}
-
-test {
-    useJUnitPlatform()
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
 }
