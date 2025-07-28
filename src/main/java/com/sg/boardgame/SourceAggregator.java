@@ -2,33 +2,57 @@ package com.sg.boardgame;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class SourceAggregator {
-    public List<Listing> search(String query) {
-        return Stream.of(fromCarousell(query), fromShopee(query), fromLazada(query))
-                .flatMap(List::stream)
+    public List<Listing> aggregate(String query) {
+        return aggregate(query, SearchCriteria.any());
+    }
+
+    public List<Listing> aggregate(String query, SearchCriteria criteria) {
+        Set<String> sources = criteria.getSources();
+        List<Listing> results = new ArrayList<>();
+
+        if (sources.contains("Carousell")) {
+            results.addAll(fetchCarousell(query));
+        }
+        if (sources.contains("Shopee")) {
+            results.addAll(fetchShopee(query));
+        }
+        if (sources.contains("Lazada")) {
+            results.addAll(fetchLazada(query));
+        }
+
+        return filterByPrice(results, criteria.getMinPrice(), criteria.getMaxPrice());
+    }
+
+    private List<Listing> filterByPrice(List<Listing> listings, double minPrice, double maxPrice) {
+        return listings.stream()
+                .filter(listing -> listing.getPrice() >= minPrice)
+                .filter(listing -> maxPrice <= 0 || listing.getPrice() <= maxPrice)
                 .collect(Collectors.toList());
     }
 
-    private List<Listing> fromCarousell(String query) {
+    private List<Listing> fetchCarousell(String query) {
         List<Listing> listings = new ArrayList<>();
-        listings.add(new Listing(query + " Classic", 68.0, "Carousell", "https://carousell.sg/item/123"));
-        listings.add(new Listing(query + " Deluxe", 92.0, "Carousell", "https://carousell.sg/item/456"));
+        listings.add(new Listing(query + " Standard Set", 55.0, "Carousell", "https://carousell.sg/p/" + slugify(query)));
         return listings;
     }
 
-    private List<Listing> fromShopee(String query) {
+    private List<Listing> fetchShopee(String query) {
         List<Listing> listings = new ArrayList<>();
-        listings.add(new Listing(query + " Retail", 74.5, "Shopee", "https://shopee.sg/item/789"));
-        listings.add(new Listing(query + " Bundle", 99.0, "Shopee", "https://shopee.sg/item/321"));
+        listings.add(new Listing(query + " Deluxe", 68.0, "Shopee", "https://shopee.sg/search?keyword=" + slugify(query)));
         return listings;
     }
 
-    private List<Listing> fromLazada(String query) {
+    private List<Listing> fetchLazada(String query) {
         List<Listing> listings = new ArrayList<>();
-        listings.add(new Listing(query + " Standard", 71.0, "Lazada", "https://lazada.sg/item/654"));
+        listings.add(new Listing(query + " Starter", 49.0, "Lazada", "https://www.lazada.sg/catalog/?q=" + slugify(query)));
         return listings;
+    }
+
+    private String slugify(String text) {
+        return text.toLowerCase().replace(" ", "-");
     }
 }
