@@ -1,54 +1,43 @@
 package com.sg.boardgame;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class DealSummary {
-    private final double minPrice;
-    private final double maxPrice;
-    private final double averagePrice;
-    private final int totalListings;
+    private final String query;
+    private final List<Listing> listings;
+    private final List<Listing> bestDeals;
+    private final PriceStats stats;
 
-    public DealSummary(double minPrice, double maxPrice, double averagePrice, int totalListings) {
-        this.minPrice = minPrice;
-        this.maxPrice = maxPrice;
-        this.averagePrice = averagePrice;
-        this.totalListings = totalListings;
+    public DealSummary(String query, List<Listing> listings, List<Listing> bestDeals, PriceStats stats) {
+        this.query = query;
+        this.listings = Collections.unmodifiableList(new ArrayList<>(listings));
+        this.bestDeals = Collections.unmodifiableList(new ArrayList<>(bestDeals));
+        this.stats = stats;
     }
 
-    public static DealSummary fromListings(List<Listing> listings) {
-        if (listings == null || listings.isEmpty()) {
-            return new DealSummary(0, 0, 0, 0);
-        }
-        double min = Double.MAX_VALUE;
-        double max = Double.MIN_VALUE;
-        double total = 0;
-        for (Listing listing : listings) {
-            double price = listing.getPrice();
-            if (price < min) {
-                min = price;
-            }
-            if (price > max) {
-                max = price;
-            }
-            total += price;
-        }
-        double avg = total / listings.size();
-        return new DealSummary(min, max, avg, listings.size());
+    public DealSummary(String query, List<Listing> listings, PriceStats stats) {
+        this(query, listings, listings, stats);
     }
 
-    public double getMinPrice() {
-        return minPrice;
+    public String getQuery() {
+        return query;
     }
 
-    public double getMaxPrice() {
-        return maxPrice;
+    public List<Listing> getListings() {
+        return listings;
     }
 
-    public double getAveragePrice() {
-        return averagePrice;
+    public List<Listing> getBestDeals() {
+        return bestDeals;
     }
 
-    public int getTotalListings() {
-        return totalListings;
+    public PriceStats getStats() {
+        return stats;
+    }
+
+    public double getMedianPrice() {
+        return stats.getMedianPrice();
     }
 }
