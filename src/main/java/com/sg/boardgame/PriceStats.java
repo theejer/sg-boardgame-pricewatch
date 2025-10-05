@@ -1,46 +1,48 @@
 package com.sg.boardgame;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class PriceStats {
     private final double minPrice;
     private final double maxPrice;
     private final double averagePrice;
-    private final double medianPrice;
 
-    public PriceStats(double minPrice, double maxPrice, double averagePrice, double medianPrice) {
+    public PriceStats(double minPrice, double maxPrice, double averagePrice) {
         this.minPrice = minPrice;
         this.maxPrice = maxPrice;
         this.averagePrice = averagePrice;
-        this.medianPrice = medianPrice;
     }
 
-    public static PriceStats fromListings(List<Listing> listings) {
+    public static PriceStats calculate(List<Listing> listings) {
         if (listings == null || listings.isEmpty()) {
-            return new PriceStats(0, 0, 0, 0);
+            return new PriceStats(0, 0, 0);
         }
         double min = Double.MAX_VALUE;
-        double max = 0;
+        double max = Double.MIN_VALUE;
         double sum = 0;
-        List<Double> prices = new ArrayList<>();
+        int count = 0;
         for (Listing listing : listings) {
+            if (listing == null) {
+                continue;
+            }
             double price = listing.getPrice();
-            prices.add(price);
             min = Math.min(min, price);
             max = Math.max(max, price);
             sum += price;
+            count++;
         }
-        Collections.sort(prices);
-        double median;
-        int size = prices.size();
-        if (size % 2 == 0) {
-            median = (prices.get(size / 2 - 1) + prices.get(size / 2)) / 2;
-        } else {
-            median = prices.get(size / 2);
+        if (count == 0) {
+            return new PriceStats(0, 0, 0);
         }
-        return new PriceStats(min, max, sum / listings.size(), median);
+        return new PriceStats(min, max, sum / count);
+    }
+
+    public static PriceStats from(List<Listing> listings) {
+        return calculate(listings);
+    }
+
+    public static PriceStats fromListings(List<Listing> listings) {
+        return calculate(listings);
     }
 
     public double getMinPrice() {
@@ -53,9 +55,5 @@ public class PriceStats {
 
     public double getAveragePrice() {
         return averagePrice;
-    }
-
-    public double getMedianPrice() {
-        return medianPrice;
     }
 }
