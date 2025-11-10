@@ -1,45 +1,57 @@
 # sg-boardgame-pricewatch
 
-A small tool that aggregates Singapore board game prices from Carousell, Shopee, and Lazada. It normalizes prices and highlights best deals based on simple filters.
+A small tool that aggregates Singapore board game prices from Carousell, Shopee, and Lazada. It normalizes pricing and highlights the best deals based on filters.
 
 ## Features
+
 - Search board games and aggregate listings from multiple sources
 - Normalize prices and show best deals with filters
 - Lightweight React + Tailwind dashboard for quick comparisons
 
-## Usage
-Run the application with a search term and optional filters.
+## Requirements
 
-Example search:
+- Java 17+
+- Maven or Gradle
+
+## Build and Run
+
+### Maven
+
 ```
-java -jar sg-boardgame-pricewatch.jar --query "Wingspan"
-```
-
-## Filters
-Filters can be applied by minimum and maximum price, and by preferred sources.
-
-Supported options:
-- --minPrice (numeric)
-- --maxPrice (numeric)
-- --sources (comma-separated list, e.g. carousell,shopee,lazada)
-
-Example with filters:
-```
-java -jar sg-boardgame-pricewatch.jar --query "Terraforming Mars" --minPrice 50 --maxPrice 120 --sources carousell,shopee
+./mvnw test
+./mvnw package
+java -jar target/sg-boardgame-pricewatch.jar
 ```
 
-## Output
-The tool prints normalized listings and a best-deal summary, including basic price statistics.
+### Gradle
 
-## Build
-Use Maven or Gradle.
-
-Maven:
 ```
-mvn clean package
+./gradlew test
+./gradlew build
+java -jar build/libs/sg-boardgame-pricewatch.jar
 ```
 
-Gradle:
+## Basic Usage
+
+The core flow is:
+
+1. Build a search criteria
+2. Aggregate listings from sources
+3. Apply price filters and select deals
+
+Example (pseudo-code):
+
 ```
-gradle build
+SearchCriteria criteria = new SearchCriteria("Wingspan", 2, 6);
+SourceAggregator aggregator = new SourceAggregator();
+List<Listing> listings = aggregator.search(criteria);
+
+PriceFilter filter = new PriceFilter(50.0, 200.0);
+DealSelector selector = new DealSelector(filter);
+DealSummary summary = selector.bestDeals(listings);
 ```
+
+## Notes
+
+- Source data is mocked in this project; adapt the source clients for real API usage.
+- Prices are normalized into SGD for comparisons.
