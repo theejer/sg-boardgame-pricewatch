@@ -1,27 +1,32 @@
 package com.sg.boardgame;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class DealSelector {
-    public List<Listing> selectBestDeals(List<Listing> listings) {
-        return selectBestDeals(listings, 5);
+    private final PriceFilter priceFilter;
+
+    public DealSelector() {
+        this(new PriceFilter());
     }
 
-    public List<Listing> selectBestDeals(List<Listing> listings, int limit) {
-        if (listings == null || listings.isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<Listing> sorted = new ArrayList<>(listings);
-        sorted.sort(Comparator.comparingDouble(Listing::getPrice).thenComparing(Listing::getTitle));
-        if (limit <= 0 || limit >= sorted.size()) {
-            return sorted;
-        }
-        return new ArrayList<>(sorted.subList(0, limit));
+    public DealSelector(PriceFilter priceFilter) {
+        this.priceFilter = Objects.requireNonNull(priceFilter);
     }
 
-    public DealSummary summarize(List<Listing> listings) {
-        return DealSummary.fromListings(listings);
+    public DealSummary selectDeals(List<Listing> listings, SearchCriteria criteria) {
+        List<Listing> filtered = priceFilter.filter(listings, criteria);
+        List<Listing> sorted = sortByPrice(filtered);
+        PriceStats stats = PriceStats.fromListings(sorted);
+        return new DealSummary(sorted, stats);
+    }
+
+    private List<Listing> sortByPrice(List<Listing> listings) {
+        return listings.stream()
+                .sorted(Comparator.comparingDouble(Listing::getPrice)
+                        .thenComparing(Listing::getTitle, String.CASE_INSENSITIVE_ORDER))
+                .collect(Collectors.toList());
     }
 }
