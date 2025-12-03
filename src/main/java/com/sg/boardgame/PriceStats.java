@@ -1,50 +1,63 @@
 package com.sg.boardgame;
 
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.Objects;
 
 public class PriceStats {
-    private final double minPrice;
-    private final double maxPrice;
-    private final double averagePrice;
-    private final int count;
+    private final double min;
+    private final double max;
+    private final double average;
+    private final long count;
 
-    public PriceStats(double minPrice, double maxPrice, double averagePrice, int count) {
-        this.minPrice = minPrice;
-        this.maxPrice = maxPrice;
-        this.averagePrice = averagePrice;
+    public PriceStats(double min, double max, double average, long count) {
+        this.min = min;
+        this.max = max;
+        this.average = average;
         this.count = count;
+    }
+
+    public static PriceStats calculate(List<Listing> listings) {
+        return fromListings(listings);
     }
 
     public static PriceStats fromListings(List<Listing> listings) {
         if (listings == null || listings.isEmpty()) {
             return new PriceStats(0, 0, 0, 0);
         }
-        double min = Double.MAX_VALUE;
-        double max = 0;
-        double sum = 0;
-        for (Listing listing : listings) {
-            double price = listing.getPrice();
-            min = Math.min(min, price);
-            max = Math.max(max, price);
-            sum += price;
-        }
-        double avg = sum / listings.size();
-        return new PriceStats(min, max, avg, listings.size());
+        DoubleSummaryStatistics stats = listings.stream()
+                .filter(Objects::nonNull)
+                .mapToDouble(Listing::getPrice)
+                .summaryStatistics();
+        return new PriceStats(stats.getMin(), stats.getMax(), stats.getAverage(), stats.getCount());
     }
 
-    public double getMinPrice() {
-        return minPrice;
+    public double getMin() {
+        return min;
     }
 
-    public double getMaxPrice() {
-        return maxPrice;
+    public double getMax() {
+        return max;
     }
 
-    public double getAveragePrice() {
-        return averagePrice;
+    public double getAverage() {
+        return average;
     }
 
-    public int getCount() {
+    public long getCount() {
         return count;
+    }
+
+    public boolean isEmpty() {
+        return count == 0;
+    }
+
+    @Override
+    public String toString() {
+        return "PriceStats{min=" + format(min) + ", max=" + format(max) + ", average=" + format(average) + ", count=" + count + "}";
+    }
+
+    private String format(double value) {
+        return String.format("%.2f", value);
     }
 }
